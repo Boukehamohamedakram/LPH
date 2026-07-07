@@ -1,0 +1,157 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="dashboard">
+  <h1>Dashboard Associations</h1>
+  <div style="margin-bottom:20px;">
+    <form method="get" class="admin-filter-form">
+      <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end;">
+        <div>
+          <label for="association_id">Association</label><br>
+          <select name="association_id" id="association_id">
+            <option value="">Toutes</option>
+            {% for association in associations %}
+              <option value="{{ association.id }}" {% if selected_assoc|stringformat:'s' == association.id|stringformat:'s' %}selected{% endif %}>{{ association.nom }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="domain_id">Domaine d'intervention</label><br>
+          <select name="domain_id" id="domain_id">
+            <option value="">Tous</option>
+            {% for domain in domains %}
+              <option value="{{ domain.id }}" {% if selected_domain|stringformat:'s' == domain.id|stringformat:'s' %}selected{% endif %}>{{ domain.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="territory_id">Région / Territoire</label><br>
+          <select name="territory_id" id="territory_id">
+            <option value="">Tous</option>
+            {% for territory in territories %}
+              <option value="{{ territory.id }}" {% if selected_territory|stringformat:'s' == territory.id|stringformat:'s' %}selected{% endif %}>{{ territory.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="recu">Reçu fiscal</label><br>
+          <select name="recu" id="recu">
+            <option value="">Tous</option>
+            <option value="yes" {% if selected_recu == 'yes' %}selected{% endif %}>Avec reçu fiscal</option>
+            <option value="no" {% if selected_recu == 'no' %}selected{% endif %}>Sans reçu fiscal</option>
+          </select>
+        </div>
+        <div>
+          <label for="start_date">Début</label><br>
+          <input type="date" id="start_date" name="start_date" value="{{ start_date }}">
+        </div>
+        <div>
+          <label for="end_date">Fin</label><br>
+          <input type="date" id="end_date" name="end_date" value="{{ end_date }}">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="default">Filtrer</button>
+          <a class="button" href="{% url 'admin:historique_clictracking_dashboard' %}">Réinitialiser</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:24px; margin-bottom:24px;">
+    <div style="flex:1; min-width:220px; background:#fff; border:1px solid #ddd; padding:16px; border-radius:8px;">
+      <h2>Total d’intentions</h2>
+      <p style="font-size:32px; font-weight:700; margin:0;">{{ total_events }}</p>
+    </div>
+    <div style="flex:1; min-width:220px; background:#fff; border:1px solid #ddd; padding:16px; border-radius:8px;">
+      <h2>Montant total</h2>
+      <p style="font-size:32px; font-weight:700; margin:0;">{{ total_amount }} €</p>
+    </div>
+  </div>
+
+  <section style="margin-bottom:24px;">
+    <h2>Par période</h2>
+    <div style="display:grid; gap:10px;">
+      {% for row in period_stats %}
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:120px; font-size:0.95rem; color:#475569;">{{ row.day }}</div>
+          <div style="flex:1; background:#f1f5f9; border-radius:999px; overflow:hidden; height:16px;">
+            <div style="width:{{ row.pct }}%; background:#0f766e; height:100%;"></div>
+          </div>
+          <div style="width:40px; text-align:right; font-size:0.95rem; color:#0f766e;">{{ row.count }}</div>
+        </div>
+      {% empty %}
+        <div>Aucune donnée</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; margin-bottom:24px;">
+    <div style="background:#fff; border:1px solid #ddd; padding:16px; border-radius:8px;">
+      <h3>Par association</h3>
+      <div style="display:grid; gap:10px; max-height:320px; overflow:auto;">
+        {% for row in association_stats %}
+          <div style="display:grid; grid-template-columns:1fr 80px 80px; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid #f3f4f6;">
+            <div>{% if row.association %}{{ row.association.nom }}{% else %}{{ row.association_name }}{% endif %}</div>
+            <div style="text-align:right; color:#0f766e;">{{ row.count }}</div>
+            <div style="text-align:right; color:#0f766e;">{{ row.amount }} €</div>
+            <div style="grid-column:1 / -1; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden; margin-top:8px;">
+              <div style="width:{{ row.pct }}%; height:100%; background:#0f766e;"></div>
+            </div>
+          </div>
+        {% empty %}
+          <div>Aucune donnée</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div style="background:#fff; border:1px solid #ddd; padding:16px; border-radius:8px;">
+      <h3>Par domaine</h3>
+      <div style="display:grid; gap:10px; max-height:320px; overflow:auto;">
+        {% for row in domain_stats %}
+          <div style="display:grid; grid-template-columns:1fr 80px; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
+            <div>{{ row.domain.name }}</div>
+            <div style="text-align:right; color:#0f766e;">{{ row.count }}</div>
+            <div style="grid-column:1 / -1; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden; margin-top:8px;">
+              <div style="width:{{ row.pct }}%; height:100%; background:#0f766e;"></div>
+            </div>
+          </div>
+        {% empty %}
+          <div>Aucune donnée</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div style="background:#fff; border:1px solid #ddd; padding:16px; border-radius:8px;">
+      <h3>Par territoire</h3>
+      <div style="display:grid; gap:10px; max-height:320px; overflow:auto;">
+        {% for row in territory_stats %}
+          <div style="display:grid; grid-template-columns:1fr 80px; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
+            <div>{{ row.territory.name }}</div>
+            <div style="text-align:right; color:#0f766e;">{{ row.count }}</div>
+            <div style="grid-column:1 / -1; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden; margin-top:8px;">
+              <div style="width:{{ row.pct }}%; height:100%; background:#0f766e;"></div>
+            </div>
+          </div>
+        {% empty %}
+          <div>Aucune donnée</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div style="background:#fff; border:1px solid #ddd; padding:16px; border-radius:8px;">
+      <h3>Reçu fiscal</h3>
+      <div style="display:grid; gap:10px;">
+        {% for row in recu_stats %}
+          <div style="display:grid; grid-template-columns:1fr 80px; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
+            <div>{{ row.label }}</div>
+            <div style="text-align:right; color:#0f766e;">{{ row.count }}</div>
+            <div style="grid-column:1 / -1; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden; margin-top:8px;">
+              <div style="width:{{ row.pct }}%; height:100%; background:#0f766e;"></div>
+            </div>
+          </div>
+        {% empty %}
+          <div>Aucune donnée</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

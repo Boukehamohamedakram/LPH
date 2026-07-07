@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+  {{ block.super }}
+  <div style="margin-top:24px; padding:20px; background:#fff; border:1px solid #e5e7eb; border-radius:12px;">
+    <h2 style="margin-top:0;">Tableau de bord associations</h2>
+    <p style="margin:0 0 16px; color:#475569;">Accédez directement aux analyses par association, période, région, domaine et reçu fiscal.</p>
+    <p>
+      <a class="button" href="{% url 'admin:historique_clictracking_dashboard' %}" style="background:#0f766e; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none;">Ouvrir le dashboard</a>
+    </p>
+  </div>
+{% endblock %}

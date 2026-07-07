@@ -1,0 +1,42 @@
+@import url("https://cdn.jsdelivr.net/npm/@wordpress/block-library@9.44.0/build-style/style.min.css");
+@import url("https://cdn.jsdelivr.net/npm/@wordpress/block-library@9.44.0/build-style/common.min.css");
+@import url("https://cdn.jsdelivr.net/npm/@wordpress/block-library@9.44.0/build-style/theme.min.css");
+
+@import "tailwindcss";
+
+body {
+  font-family: "DM Sans", sans-serif;
+  font-optical-sizing: auto;
+}
+
+.section-soft-bg {
+  background: linear-gradient(
+    to bottom,
+    #ffffff 0%,
+    rgba(255, 249, 244, 0.6) 50%,
+    #ffffff 100%
+  );
+}
+
+/* swiper-pagination */
+.swiper-pagination-bullet {
+  background: #0DA781; /* couleur active */
+  opacity: 0.4;         /* bullets inactives */
+  width: 10px;
+  height: 10px;
+}
+
+.swiper-pagination-bullet-active {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .swiper-button-next,
+  .swiper-button-prev {
+    display: none;
+  }
+}
+
+p {
+  text-align: justify;
+}
